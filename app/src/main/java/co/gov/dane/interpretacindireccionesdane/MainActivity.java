@@ -3,12 +3,11 @@ package co.gov.dane.interpretacindireccionesdane;
 import android.app.AlertDialog;
 import android.os.Bundle;
 
-import com.google.android.material.snackbar.Snackbar;
-
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.View;
 
 import androidx.navigation.NavController;
@@ -17,8 +16,10 @@ import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 
 import co.gov.dane.interpretacindireccionesdane.databinding.ActivityMainBinding;
+import co.gov.dane.interpretacindireccionesdane.interfaces.addressRequest;
+import co.gov.dane.interpretacindireccionesdane.interfaces.addressResponse;
 import co.gov.dane.interpretacindireccionesdane.normalizador.*;
-import com.google.android.material.textfield.TextInputEditText;
+import co.gov.dane.interpretacindireccionesdane.services.iaService;
 
 import android.view.Menu;
 import android.view.MenuItem;
@@ -82,15 +83,12 @@ public class MainActivity extends AppCompatActivity {
                 GeneradorSugerencias gn = new GeneradorSugerencias();
                 System.out.println("Salida: " + salida.getDireccionNormalizada());
 
-
                 gn.imprimirSugerencias(gn.generarSugerencias(salida, salida.getPosicion()));
                 System.out.println("objeto completo :::" + salida.toString());
-
-
                 // Crear y mostrar el AlertDialog
                 AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
                 builder.setTitle("Estadarización");
-                builder.setMessage("Procesado: \n"+salida.resultado());
+                builder.setMessage("Procesado: \n" + salida.resultado());
                 builder.setPositiveButton("OK", null);
                 AlertDialog dialog = builder.create();
                 dialog.show();
@@ -102,6 +100,32 @@ public class MainActivity extends AppCompatActivity {
                /* Snackbar.make(view, "Replace with your own action", Snackbar.LENGTH_LONG)
                         .setAnchorView(R.id.fab)
                         .setAction("Action", null).show();*/
+            }
+        });
+
+        binding.fabIa.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                String inputText = textInputEditText.getText().toString();
+
+                iaService iaService = new iaService(MainActivity.this);
+
+                iaService.sendPostRequest(new addressRequest(inputText), addressResponse.class, new iaService.IaCallback<addressResponse>() {
+                    @Override
+                    public void onSuccess(addressResponse response) {
+                        AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
+                        builder.setTitle("Estadarización");
+                        builder.setMessage("Procesado: \n" + response.toString());
+                        builder.setPositiveButton("OK", null);
+                        AlertDialog dialog = builder.create();
+                        dialog.show();
+                    }
+
+                    @Override
+                    public void onError(String errorMessage) {
+
+                    }
+                });
             }
         });
     }
